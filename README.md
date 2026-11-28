@@ -1,0 +1,118 @@
+# 星夜 · Ly 登录界面
+
+给 Arch Linux 的 [Ly](https://github.com/fairy-witch/ly) 登录管理器写的**真彩终端动画**：盲文点阵星空、银河、城市剪影、流星和会闪的航空灯。
+
+![preview](images/preview.png)
+
+视频演示：[`video/demo-1080p.mp4`](video/demo-1080p.mp4)
+
+## 有什么
+
+- **盲文星空**：每个终端格装 2×4 个点，160×50 的格子等效 320×200 的点阵；星星是亚格子的点，不是方块
+- **银河**：高斯带 × 两层噪声，倾斜方向固定，星点密度和底色分开算
+- **城市**：程序生成远/近两层楼、窗户、天线，最高楼顶有一盏红色航空灯，1.7 秒闪一次
+- **流星**：20 格拖尾，尾巴暖橙、头部纯白，随机 3~8 秒一颗
+- **真彩**：Ly ≥ 1.5.0 的 Lua 动画 API 支持 `0xSSRRGGBB`，配合 kmscon 的 24 位色输出
+- **同一个场景两种输出**：终端里是 Lua 动画；`generator/render_video.py` 能把同一套场景渲染成 MP4（做登录背景、视频都行）
+
+## 目录
+
+```
+generator/
+  star_night_braille.py   # 场景生成器（原版，输出 asciicast / PNG / GIF）
+  render_video.py         # 把同一场景逐帧渲染成 MP4
+ly/
+  starry.lua              # Ly 1.5.0 的 Lua 动画（本仓库主角）
+  config.ini              # Ly 配置片段
+kmscon/
+  kmscon.conf             # kmscon 配置片段（真彩、字号）
+images/preview.png        # 效果图
+video/demo-1080p.mp4      # 8 秒演示
+```
+
+## 依赖
+
+| 用途 | 需要 |
+| --- | --- |
+| 登录界面动画 | Ly ≥ 1.5.0、kmscon（Ly 跑在 kmscon 里才有 24 位色） |
+| 生成器 | Python 3、Pillow（只在生成 PNG/GIF/视频时需要） |
+| 视频 | ffmpeg、任意带盲文字形的等宽字体（默认 Maple Mono NF CN） |
+
+## 安装
+
+### 1. Ly 1.5.0 + kmscon
+
+Lua 动画是 Ly 1.5.0 才有的。Arch 包里的版本如果还不够，需要自己编：
+
+```bash
+git clone --depth 1 --branch v1.5.0 https://github.com/fairy-witch/ly
+cd ly && zig build -Doptimize=ReleaseFast
+sudo install -m755 zig-out/bin/ly /usr/bin/ly-dm
+```
+
+kmscon 用 `ly-kmsconvt@tty1` 跑（这个单元随 Ly 一起装）：
+
+```ini
+# /usr/lib/systemd/system/ly-kmsconvt@.service 的 ExecStart
+/usr/bin/kmscon --font-engine unifont --vt=%I --seats=seat0 --login -- /usr/bin/ly-dm --use-kmscon-vt
+```
+
+> `--font-engine unifont` 是点阵字体，只能整数缩放：`font-size=16` 是原生 8×16（320×100 格），`32` 是 2 倍（160×50 格）。要更细只能换 `--font-engine freetype --font-name "Maple Mono NF CN" --font-size 10` 这类矢量字体（需要能覆盖盲文字形 U+2800–28FF）。
+
+### 2. 配置 Ly
+
+把 `ly/starry.lua` 放到 `~/.config/ly/starry.lua`，再把 `ly/config.ini` 里的配置合进你的 `~/.config/ly/config.ini`（`/etc/ly/config.ini` 通常是它的软链接）：
+
+```ini
+animation = lua
+lua_animation_file = /home/你/.config/ly/starry.lua
+animation_frame_delay = 35
+
+# 配色（和星空同色系）
+bg = 0x00182340
+fg = 0x00E9DFCB
+border_fg = 0x005E6E9E
+error_bg = 0x00182340
+error_fg = 0x01FF8A66
+
+# 面板
+blank_box = true
+box_title = TT
+text_in_center = true
+margin_box_h = 4
+margin_box_v = 2
+input_len = 34
+clock = %H:%M
+lang = zh_CN
+
+# 隐藏角落（可选）
+corner_top_left = ""
+corner_top_right = ""
+corner_bottom_left = ""
+```
+
+重启 `ly-kmsconvt@tty1` 或重启机器生效。
+
+## 重新生成
+
+```bash
+# 8 秒 1080p 演示；参数：格宽 格高 像素宽 像素高 秒数 fps 输出 随机种子
+python3 generator/render_video.py 120 36 16 30 8 15 demo.mp4 7
+
+# 生成器本身还能输出 asciicast / PNG / GIF
+python3 generator/star_night_braille.py --theme blue --width 120 --height 36 \
+    --duration 60 --fps 15 --cast starry.cast --png preview.png
+```
+
+四套主题：`blue`（默认）、`desert`、`mono`、`comet`，在 `star_night_braille.py` 的 `THEMES` 里。
+
+## 几个坑
+
+1. **Ly 的 UI 每格都会用配置里的 `bg` 填底**。如果 `fg` 和 `bg` 颜色接近（比如奶白压在沙色上），文字会“消失”，只剩一条条实心色块。改配色时务必让两者有对比。
+2. **`blank_box = true`** 时面板是实心的；想让星空透出来就设 `false`，但每个标签格子仍会填 `bg`，所以只会透出标签之间的区域。
+3. **kmscon 的字号同时决定动画格数和 UI 文字大小**，两者无法分开调——想要更细的星空就得接受更小的登录字。
+4. **Ly 的 `hide_version_string` 在 1.5.0 已废弃**，左下角显示什么由 `corner_bottom_left` 控制（默认 `version`），置空即可隐藏。
+
+## 许可
+
+MIT。生成器和 Ly 配置都是从自己的桌面环境里抽出来整理的；Ly 本身遵循它自己的许可。
