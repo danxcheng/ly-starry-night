@@ -4,7 +4,9 @@
 
 ![preview](images/preview.png)
 
-视频演示：[`video/demo-1080p.mp4`](video/demo-1080p.mp4)
+视频演示：[`video/demo-1080p.mp4`](video/demo-1080p.mp4) · 介绍视频：[`video/intro-1080p.mp4`](video/intro-1080p.mp4)
+
+B站演示：[BV1WA1uzwEvb](https://www.bilibili.com/video/BV1WA1uzwEvb)
 
 ## 有什么
 
