@@ -1,9 +1,11 @@
-import sys, subprocess
-sys.path.insert(0, '星夜动画')
+import sys, subprocess, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from star_night_braille import Scene, step
 from PIL import Image, ImageDraw, ImageFont
 
 def main():
+    if len(sys.argv) < 8:
+        sys.exit('用法: render_video.py 格宽 格高 像素宽 像素高 秒数 fps 输出 [种子]')
     cw, ch = int(sys.argv[1]), int(sys.argv[2])
     px_w, px_h = int(sys.argv[3]), int(sys.argv[4])
     secs = float(sys.argv[5]); fps = int(sys.argv[6]); out = sys.argv[7]

@@ -49,8 +49,10 @@ Lua 动画是 Ly 1.5.0 才有的。Arch 包里的版本如果还不够，需要�
 ```bash
 git clone --depth 1 --branch v1.5.0 https://github.com/fairy-witch/ly
 cd ly && zig build -Doptimize=ReleaseFast
-sudo install -m755 zig-out/bin/ly /usr/bin/ly-dm
+sudo install -m755 zig-out/bin/ly-dm /usr/bin/ly-dm
 ```
+
+> Arch 的 **AUR `ly-git`** 装出来也是 `/usr/bin/ly-dm`（不用自己编）；官方 `extra/ly` 包的二进制叫 `ly`，要自己编 1.5.0 替换。
 
 kmscon 用 `ly-kmsconvt@tty1` 跑（这个单元随 Ly 一起装）：
 
@@ -101,10 +103,12 @@ corner_bottom_left = ""
 # 8 秒 1080p 演示；参数：格宽 格高 像素宽 像素高 秒数 fps 输出 随机种子
 python3 generator/render_video.py 120 36 16 30 8 15 demo.mp4 7
 
-# 生成器本身还能输出 asciicast / PNG / GIF
+# 只想要一张封面：用主生成器（输出 asciicast / PNG / GIF 二选一）
 python3 generator/star_night_braille.py --theme blue --width 120 --height 36 \
-    --duration 60 --fps 15 --cast starry.cast --png preview.png
+    --duration 60 --fps 15 --png preview.png
 ```
+
+两个脚本任意目录都能跑，脚本内部按自身位置找模块；`render_video.py` 依赖 `ffmpeg`，字体默认写死 Maple Mono NF CN，改字体改脚本第 13 行。
 
 四套主题：`blue`（默认）、`desert`、`mono`、`comet`，在 `star_night_braille.py` 的 `THEMES` 里。
 
