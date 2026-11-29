@@ -28,7 +28,8 @@ ly/
   config.ini              # Ly 配置片段
 kmscon/
   kmscon.conf             # kmscon 配置片段（真彩、字号）
-images/preview.png        # 效果图
+images/preview.png        # 效果图（取自动画视频的一帧，即终端里看到的样子）
+images/render.png         # 生成器同场景渲染出的 PNG 示例
 video/demo-1080p.mp4      # 8 秒演示
 ```
 
