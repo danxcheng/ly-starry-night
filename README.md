@@ -73,16 +73,16 @@ animation = lua
 lua_animation_file = /home/你/.config/ly/starry.lua
 animation_frame_delay = 35
 
-# 配色（和星空同色系）
-bg = 0x00182340
-fg = 0x00E9DFCB
-border_fg = 0x005E6E9E
-error_bg = 0x00182340
-error_fg = 0x01FF8A66
+# 配色（朱黄 sand 档；想压暗天空可换深色：bg 0x00182340 / fg 0x00E9DFCB / border_fg 0x005E6E9E）
+bg = 0x00E4D2B9
+fg = 0x00473F32
+border_fg = 0x009B371E
+error_bg = 0x00E4D2B9
+error_fg = 0x01892710
 
 # 面板
 blank_box = true
-box_title = TT
+box_title = Ly
 text_in_center = true
 margin_box_h = 7
 margin_box_v = 3
